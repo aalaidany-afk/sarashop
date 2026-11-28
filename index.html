@@ -398,11 +398,6 @@ function seed(){return{
    {id:'p5',sku:'SK-002',name:'كريم مرطب للوجه',price:22000,oldPrice:0,cat:'عناية',desc:'ترطيب عميق يدوم 24 ساعة، خفيف وغير دهني.',imgs:[art('jar','#e8b4c6','#fbe7ee')],stock:18,on:true,demo:true,ts:2},
    {id:'p6',sku:'SK-003',name:'غسول الوجه اللطيف',price:12000,oldPrice:0,cat:'عناية',desc:'ينظف بعمق دون أن يجفف البشرة، مناسب للاستخدام اليومي.',imgs:[art('tub','#f9d0dc','#fff6f9')],stock:25,on:true,demo:true,ts:1}
   ],orders:[],ver:5};}
-  /* ========= SUPABASE (REST) ========= */
-const SUPABASE_URL = 'https://pbpwtltrvtgzohbxbrll.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_MauVAPtRS6c_UZ8eOLmA-g_y-HTrkLB';
-
-// طلب عام لقاعدة البيانات (مع مهلة 8 ثواني حتى لا يتعلق الموقع)
 
 function ph(c1,c2,glyph){
   const s=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><text x="300" y="350" font-size="180" text-anchor="middle">${glyph}</text></svg>`;
@@ -427,7 +422,7 @@ const KEY='shop_db_v2', CK='shop_cart_v2';
 
 /* ========= SUPABASE (REST) ========= */
 const SUPABASE_URL = 'https://pbpwtltrvtgzohbxbrll.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_MauVAPtRS6c_UZ8eOLmA-g_y-HTr0b4';
+const SUPABASE_KEY = 'sb_publishable_MauVAPtRS6c_UZ8eOLmA-g_y-HTrkLB';
 
 // طلب عام لقاعدة البيانات (مع مهلة 8 ثواني حتى لا يتعلق الموقع)
 async function sbReq(path, method = 'GET', body = null) {
