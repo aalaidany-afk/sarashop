@@ -185,6 +185,22 @@ svg{flex-shrink:0;vertical-align:middle}
 .how li{counter-increment:x;position:relative;padding:5px 38px 5px 0;color:#6b4a58;font-size:.92rem}
 .how li::before{content:counter(x);position:absolute;right:0;top:5px;width:25px;height:25px;border-radius:50%;background:var(--gold-l);color:var(--gold);font-weight:700;display:grid;place-items:center;font-size:.8rem}
 
+/* معرض الصور + خيارات الدفع */
+.gal .mn{position:relative}
+.gal .th{flex-wrap:wrap}
+.gal .th img{transition:.15s}
+.gal .th img:hover{border-color:#e8c3d1}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--brand);box-shadow:0 4px 14px rgba(94,42,66,.2);z-index:2;transition:.2s}
+.gnav:hover{background:var(--brand);color:#fff}
+.gprev{right:10px}.gnext{left:10px}
+.gcnt{position:absolute;bottom:10px;left:10px;background:rgba(59,18,38,.65);color:#fff;font-size:.75rem;padding:2px 10px;border-radius:20px;z-index:2}
+.payopt{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;margin-bottom:10px;transition:.15s}
+.payopt:hover{border-color:#e8c3d1}
+.payopt.on{border-color:var(--brand);background:var(--brand-l)}
+.payopt input{accent-color:var(--brand);width:18px;height:18px;flex-shrink:0}
+.payopt b{display:block}
+.payopt small{font-size:.82rem;color:var(--muted)}
+.payopt .pi2{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--brand);display:grid;place-items:center;border:1px solid var(--line);flex-shrink:0;margin-inline-start:auto}
 .ftr{background:linear-gradient(180deg,#7a3856,#5e2a42);color:#efc3d6;padding:42px 0 18px;margin-top:20px}
 .ftr .cols{display:grid;grid-template-columns:1.5fr 1fr 1.1fr 1.2fr;gap:30px;margin-bottom:28px}
 .ftr h4{color:#fff;margin-bottom:12px;font-size:1rem}
@@ -321,7 +337,7 @@ td .pi small{display:block;color:var(--muted);font-size:.76rem}
       <div><div class="flogo"><img id="flg" class="lgimg" alt=""><b id="fb"></b></div><p id="ft"></p></div>
       <div><h4>التصنيفات</h4><div id="fcats"></div></div>
       <div><h4>تواصل معنا</h4><a id="fph" class="ph"></a><a id="fwa" target="_blank"></a><p>الدوام: يومياً من 10 صباحاً إلى 10 مساءً</p></div>
-      <div><h4>الدفع والتوصيل</h4><p>التحويل على حساب ماستر كارد، ثم إرسال صورة الوصل عبر واتساب لتأكيد الطلب. التوصيل لجميع المحافظات.</p></div>
+      <div><h4>الدفع والتوصيل</h4><p>الدفع عبر ماستر كارد (تحويل ثم إرسال صورة الوصل عبر واتساب) أو الدفع عند الاستلام. التوصيل لجميع المحافظات.</p></div>
     </div>
     <div class="cp"><span id="fcopy"></span><a href="#/admin" style="display:inline;margin:0">لوحة الإدارة</a></div>
   </div></footer>
@@ -406,7 +422,7 @@ const KEY='shop_db_v2', CK='shop_cart_v2';
 
 /* ========= SUPABASE (REST) ========= */
 const SUPABASE_URL = 'https://pbpwtltrvtgzohbxbrll.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_MauVAPtRS6c_UZ8eOLmA-g_y-HTrkLB';
+const SUPABASE_KEY = 'sb_publishable_MauVAPtRS6c_UZ8eOLmA-g_y-HTr0b4';
 
 // طلب عام لقاعدة البيانات (مع مهلة 8 ثواني حتى لا يتعلق الموقع)
 async function sbReq(path, method = 'GET', body = null) {
@@ -495,7 +511,9 @@ function addToCart(id,q=1){
   if(it)it.qty+=q;else cart.push({id,qty:q});
   saveCart();toast(ic('check',16)+' تمت الإضافة للسلة');
 }
-const ST={new:['بانتظار الحوالة','s-new'],paid:['تم استلام الحوالة','s-paid'],ship:['قيد التوصيل','s-ship'],done:['مكتمل','s-done'],cancel:['ملغي','s-cancel']};
+let payM='card';
+const payName=m=>m==='cod'?'الدفع عند الاستلام':'ماستر كارد (تحويل)';
+const ST={new:['طلب جديد','s-new'],paid:['تم الدفع','s-paid'],ship:['قيد التوصيل','s-ship'],done:['مكتمل','s-done'],cancel:['ملغي','s-cancel']};
 const stPill=s=>`<span class="st ${ST[s][1]}">${ST[s][0]}</span>`;
 
 /* ========= modal ========= */
@@ -521,7 +539,7 @@ function shell(){
   const s=db.settings;document.title=s.store;
   $('#brandName').textContent=s.store;$('#lgi').src=LOGO;$('#flg').src=LOGO;$('#fb').textContent=s.store;$('#ft').textContent=s.tagline;
   const ph=phoneFmt(s.whatsapp);
-  $('#ann').innerHTML=`<b>${esc(s.ann)}</b> &nbsp;•&nbsp; <span class="annx">الدفع عبر التحويل البنكي (ماستر كارد) &nbsp;•&nbsp; </span><span class="ltr" style="display:inline-block">${esc(ph)}</span>`;
+  $('#ann').innerHTML=`<b>${esc(s.ann)}</b> &nbsp;•&nbsp; <span class="annx">الدفع: ماستر كارد أو عند الاستلام &nbsp;•&nbsp; </span><span class="ltr" style="display:inline-block">${esc(ph)}</span>`;
   $('#hsic').innerHTML=ic('search',18);$('#cic').innerHTML=ic('cart',19);
   $('#hph').href='tel:+'+waNum(s.whatsapp);$('#hph').innerHTML=ic('phone',17)+'<span>'+esc(ph)+'</span>';
   const wa='https://wa.me/'+waNum(s.whatsapp);
@@ -583,7 +601,7 @@ function viewHome(){
   <div class="ctiles">${cats.slice(0,4).map(c=>{const ps=db.products.filter(p=>p.on&&p.cat===c);return `<a class="ctile" href="#/" data-c="${esc(c)}" onclick="goCat(this.dataset.c);return false"><img src="${ps[0].imgs[0]}" alt=""><div><b>${esc(c)}</b><span>${ps.length} منتج</span></div><span class="ar">${ic('arrow',22)}</span></a>`}).join('')}</div>
   <div class="feats">
    <div class="box feat"><div class="i">${ic('truck',22)}</div><div><b>توصيل لجميع المحافظات</b><span>${db.settings.freeAbove>0?'توصيل مجاني للطلبات فوق '+fmt(db.settings.freeAbove):'أسعار توصيل واضحة'}</span></div></div>
-   <div class="box feat"><div class="i">${ic('shield',22)}</div><div><b>دفع آمن</b><span>تحويل مباشر على حساب ماستر كارد</span></div></div>
+   <div class="box feat"><div class="i">${ic('shield',22)}</div><div><b>خيارات دفع مرنة</b><span>ماستر كارد أو الدفع عند الاستلام</span></div></div>
    <div class="box feat"><div class="i">${ic('wa',22)}</div><div><b>دعم عبر واتساب</b><span>نرد عليك بأسرع وقت</span></div></div>
   </div>
   <div id="products" class="sec-h"><h2>${cat==='الكل'?'جميع المنتجات':esc(cat)} <small class="muted" id="pcount" style="font-weight:400;font-size:.9rem"></small></h2>
@@ -597,24 +615,30 @@ function viewProduct(id){
   const stk=p.stock<=0?'<span class="stk no">نفدت الكمية</span>':p.stock<=5?`<span class="stk lo">باقي ${p.stock} فقط</span>`:'<span class="stk ok">متوفر</span>';
   const rel=db.products.filter(x=>x.on&&x.cat===p.cat&&x.id!==p.id).slice(0,4);
   $('#view').innerHTML=`<div class="crumbs"><a href="#/">الرئيسية</a>›<span>${esc(p.cat)}</span>›<span>${esc(p.name)}</span></div>
-  <div class="pdp"><div class="gal"><div class="mn"><img id="mi" src="${p.imgs[0]}"></div>
+  <div class="pdp"><div class="gal"><div class="mn"><img id="mi" src="${p.imgs[0]}">${p.imgs.length>1?`<button class="gnav gprev" aria-label="السابق" id="gp">${ic('chevR',22)}</button><button class="gnav gnext" aria-label="التالي" id="gn">${ic('chevL',22)}</button><span class="gcnt" id="gc">1 / ${p.imgs.length}</span>`:''}</div>
    ${p.imgs.length>1?`<div class="th">${p.imgs.map((s,i)=>`<img src="${s}" class="${i?'':'on'}">`).join('')}</div>`:''}</div>
    <div><span class="muted">${esc(p.cat)}</span><h1>${esc(p.name)}</h1>
     <div class="price">${fmt(p.price)}${p.oldPrice>p.price?`<s>${fmt(p.oldPrice)}</s>`:''}</div>
-    <div class="meta"><div><span>رمز المنتج:</span> ${esc(p.sku)}</div><div><span>الحالة:</span> ${stk}</div><div><span>التوصيل:</span> ${fmt(db.settings.shipping)}</div><div><span>الدفع:</span> تحويل ماستر كارد</div></div>
+    <div class="meta"><div><span>رمز المنتج:</span> ${esc(p.sku)}</div><div><span>الحالة:</span> ${stk}</div><div><span>التوصيل:</span> ${fmt(db.settings.shipping)}</div><div><span>الدفع:</span> ماستر كارد / عند الاستلام</div></div>
     <p class="desc">${esc(p.desc)}</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
      <div class="qty"><button id="qm">−</button><span id="qn">1</span><button id="qp">+</button></div>
      <button class="btn btn-o" id="ad" ${avail(p)?'':'disabled'}>${ic('cart',17)} أضف للسلة</button>
      <button class="btn btn-p" id="by" ${avail(p)?'':'disabled'}>اشترِ الآن</button></div>
-    <div class="trust"><div>${ic('truck',22)}توصيل لجميع المحافظات</div><div>${ic('shield',22)}دفع آمن بالتحويل</div><div>${ic('wa',22)}دعم عبر واتساب</div></div>
+    <div class="trust"><div>${ic('truck',22)}توصيل لجميع المحافظات</div><div>${ic('shield',22)}الدفع عند الاستلام</div><div>${ic('wa',22)}دعم عبر واتساب</div></div>
     <a class="btn btn-o" style="width:100%;margin:12px 0 14px" target="_blank" href="https://wa.me/${waNum(db.settings.whatsapp)}?text=${encodeURIComponent('مرحباً، أريد الاستفسار عن: '+p.name+' ('+p.sku+')')}">${ic('wa',18)} اسأل عن هذا المنتج عبر واتساب</a>
     <details class="acc" open><summary>التوصيل</summary><p>التوصيل لجميع المحافظات بسعر ${fmt(db.settings.shipping)}${db.settings.freeAbove>0?'، ومجاناً للطلبات فوق '+fmt(db.settings.freeAbove):''}.</p></details>
-    <details class="acc"><summary>طريقة الدفع</summary><p>حوّل المبلغ إلى حساب ماستر كارد الظاهر في صفحة الدفع، ثم أرسل صورة الوصل عبر واتساب لتأكيد الطلب.</p></details>
+    <details class="acc"><summary>طريقة الدفع</summary><p>تختار في صفحة الدفع: ماستر كارد (حوّل المبلغ ثم أرسل صورة الوصل عبر واتساب) أو الدفع عند الاستلام وتدفع للمندوب عند وصول الطلب.</p></details>
     <details class="acc"><summary>كيف أطلب؟</summary><p>أضف المنتج للسلة، أكمل بياناتك، واضغط زر الواتساب لإرسال الطلب. بعدها نؤكد معك ونجهز طلبك.</p></details>
     </div></div>
   ${rel.length?`<div class="sec-h"><h2>منتجات مشابهة</h2></div><div class="pgrid">${rel.map(card).join('')}</div>`:''}`;
-  document.querySelectorAll('.th img').forEach(t=>t.onclick=()=>{$('#mi').src=t.src;document.querySelectorAll('.th img').forEach(x=>x.classList.remove('on'));t.classList.add('on')});
+  {const n=p.imgs.length,ths=[...document.querySelectorAll('.th img')];let gi=0;
+   const go=i=>{gi=(i+n)%n;$('#mi').src=p.imgs[gi];ths.forEach((x,k)=>x.classList.toggle('on',k===gi));const c=$('#gc');if(c)c.textContent=(gi+1)+' / '+n};
+   ths.forEach((t,k)=>t.onclick=()=>go(k));
+   if(n>1){$('#gp').onclick=()=>go(gi-1);$('#gn').onclick=()=>go(gi+1);
+    let x0=null;const mn=document.querySelector('.gal .mn');
+    mn.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    mn.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(gi+(dx<0?1:-1));x0=null})}}
   $('#qm').onclick=()=>{qv=Math.max(1,qv-1);$('#qn').textContent=qv};
   $('#qp').onclick=()=>{qv=Math.min(p.stock,qv+1);$('#qn').textContent=qv};
   $('#ad').onclick=()=>addToCart(p.id,qv);
@@ -641,33 +665,47 @@ function rmv(id){cart=cart.filter(x=>x.id!==id);saveCart();viewCart()}
 
 function waText(o){
   const l=o.items.map(i=>`▫️ ${i.name} × ${i.qty} = ${fmt(i.price*i.qty)}`).join('\n');
-  return `السلام عليكم، طلب جديد من ${db.settings.store}\nرقم الطلب: ${o.id}\n\n${l}\n\nالمجموع: ${fmt(o.sub)}\nالتوصيل: ${o.ship?fmt(o.ship):'مجاني'}\nالإجمالي: ${fmt(o.total)}\n\nالاسم: ${o.name||'-'}\nالهاتف: ${o.phone||'-'}\nالعنوان: ${o.addr||'-'}${o.note?'\nملاحظة: '+o.note:''}\n\nتم التحويل على الماستر كارد، وهذه صورة الوصل 👇`;
+  return `السلام عليكم، طلب جديد من ${db.settings.store}\nرقم الطلب: ${o.id}\n\n${l}\n\nالمجموع: ${fmt(o.sub)}\nالتوصيل: ${o.ship?fmt(o.ship):'مجاني'}\nالإجمالي: ${fmt(o.total)}\n\nالاسم: ${o.name||'-'}\nالهاتف: ${o.phone||'-'}\nالعنوان: ${o.addr||'-'}${o.note?'\nملاحظة: '+o.note:''}\n\nطريقة الدفع: ${payName(o.pay)}${o.pay==='cod'?'':'\nتم التحويل، وهذه صورة الوصل 👇'}`;
 }
 function viewCheckout(){
   const it=cartItems();if(!it.length){location.hash='#/cart';return}
   const s=db.settings;
   const mk=()=>({id:'ORD-'+s.nextOrder,items:it.map(({p,qty})=>({pid:p.id,name:p.name,price:p.price,qty})),sub:subtotal(),ship:shipFee(),total:subtotal()+shipFee(),
-    name:$('#cn').value.trim(),phone:$('#cp').value.trim(),addr:$('#ca').value.trim(),note:$('#cx').value.trim()});
+    name:$('#cn').value.trim(),phone:$('#cp').value.trim(),addr:$('#ca').value.trim(),note:$('#cx').value.trim(),pay:payM});
   $('#view').innerHTML=stepper(2)+`<div class="two"><div class="box pad">
    <div class="h3"><i>1</i>بيانات الاستلام</div>
    <div class="grid2"><div class="field"><label>الاسم الكامل *</label><input id="cn" placeholder="الاسم الثلاثي"></div>
     <div class="field"><label>رقم الهاتف *</label><input id="cp" type="tel" class="ltr" placeholder="07xxxxxxxxx"></div>
     <div class="field full"><label>العنوان *</label><input id="ca" placeholder="المحافظة - المنطقة - أقرب نقطة دالة"></div>
     <div class="field full"><label>ملاحظات</label><input id="cx" placeholder="اختياري"></div></div>
-   <div class="h3" style="margin-top:8px"><i>2</i>رسالة الواتساب</div>
+   <div class="h3" style="margin-top:8px"><i>2</i>طريقة الدفع</div>
+   <label class="payopt"><input type="radio" name="pm" value="card" ${payM==='card'?'checked':''}><div><b>ماستر كارد</b><small>تحويل المبلغ على الحساب ثم إرسال صورة الوصل</small></div><span class="pi2">${ic('card',22)}</span></label>
+   <label class="payopt"><input type="radio" name="pm" value="cod" ${payM==='cod'?'checked':''}><div><b>الدفع عند الاستلام</b><small>تدفع للمندوب عند وصول الطلب</small></div><span class="pi2">${ic('truck',22)}</span></label>
+   <div class="h3" style="margin-top:14px"><i>3</i>رسالة الواتساب</div>
    <div class="field"><textarea id="msg" style="min-height:190px"></textarea>
-    <div class="hint">هذه الرسالة تُرسل لنا مع تفاصيل الطلب. بعد فتح واتساب أرسل صورة وصل التحويل في نفس المحادثة.</div></div>
+    <div class="hint">هذه الرسالة تُرسل لنا مع تفاصيل الطلب. إذا اخترت الماستر كارد أرسل صورة وصل التحويل في نفس المحادثة.</div></div>
    <button class="btn btn-wa" id="send">${ic('wa',22)} إرسال الطلب عبر واتساب</button></div>
-   <div><div class="mc"><div class="c1"></div><div class="c2"></div><small>حوّل المبلغ إلى حساب ماستر كارد</small>
+   <div><div class="mc" id="cardBox"><div class="c1"></div><div class="c2"></div><small>حوّل المبلغ إلى حساب ماستر كارد</small>
      <div class="num" id="cardn">${esc(s.card)}</div>
      <div class="row"><div><small>اسم صاحب الحساب</small><b>${esc(s.holder)}</b></div><button class="cp" id="cpb">${ic('copy',15)} نسخ</button></div></div>
     <div class="box pad"><div class="h3">ملخص الطلب</div>${freeBar()}
      ${it.map(({p,qty})=>`<div class="sl" style="font-size:.9rem"><span>${esc(p.name)} × ${qty}</span><span>${fmt(p.price*qty)}</span></div>`).join('')}
      <div class="sl" style="font-size:.9rem"><span>التوصيل</span><span>${shipFee()?fmt(shipFee()):'مجاني'}</span></div>
-     <div class="sl t"><span>المبلغ المطلوب تحويله</span><span>${fmt(subtotal()+shipFee())}</span></div>
-     <ol class="how" style="margin-top:14px"><li>حوّل المبلغ للحساب أعلاه.</li><li>اكتب بياناتك واضغط زر واتساب.</li><li>أرسل صورة الوصل لنا لتأكيد طلبك.</li></ol></div></div></div>`;
+     <div class="sl t"><span id="amtL">المبلغ المطلوب تحويله</span><span>${fmt(subtotal()+shipFee())}</span></div>
+     <ol class="how" id="howL" style="margin-top:14px"></ol></div></div></div>`;
   let edited=false;const msg=$('#msg'),ref=()=>{if(!edited)msg.value=waText(mk())};
-  ['cn','cp','ca','cx'].forEach(i=>$('#'+i).oninput=ref);msg.oninput=()=>edited=true;ref();
+  ['cn','cp','ca','cx'].forEach(i=>$('#'+i).oninput=ref);msg.oninput=()=>edited=true;
+  const upPay=()=>{
+    document.querySelectorAll('.payopt').forEach(l=>l.classList.toggle('on',l.querySelector('input').value===payM));
+    $('#cardBox').style.display=payM==='card'?'':'none';
+    $('#amtL').textContent=payM==='cod'?'المبلغ المطلوب عند الاستلام':'المبلغ المطلوب تحويله';
+    $('#howL').innerHTML=payM==='cod'
+      ?'<li>اكتب بياناتك.</li><li>اضغط زر واتساب لإرسال الطلب.</li><li>ندفع للمندوب عند استلام الطلب.</li>'
+      :'<li>حوّل المبلغ للحساب أعلاه.</li><li>اكتب بياناتك واضغط زر واتساب.</li><li>أرسل صورة الوصل لنا لتأكيد طلبك.</li>';
+    edited=false;ref();
+  };
+  document.querySelectorAll('input[name=pm]').forEach(r=>r.onchange=()=>{payM=r.value;upPay()});
+  upPay();
   $('#cpb').onclick=()=>{const n=s.card.replace(/\D/g,'');(navigator.clipboard?navigator.clipboard.writeText(n):Promise.reject()).then(()=>toast(ic('check',16)+' تم نسخ رقم الحساب')).catch(()=>toast('انسخ الرقم يدوياً'))};
   $('#send').onclick=async ()=>{
     const o=mk();if(!o.name||!o.phone||!o.addr)return toast('أكمل الاسم والهاتف والعنوان');
@@ -683,7 +721,7 @@ function viewDone(id){
   $('#view').innerHTML=stepper(3)+`<div class="box pad" style="max-width:560px;margin:10px auto 60px;text-align:center">
    <div style="width:64px;height:64px;border-radius:50%;background:#e4f4ec;color:var(--green);display:grid;place-items:center;margin:0 auto 14px">${ic('check',32)}</div>
    <h2>تم تسجيل طلبك</h2><p class="muted" style="margin:8px 0 18px">رقم الطلب <b style="color:var(--brand)">${esc(id)}</b>${o?` • الإجمالي ${fmt(o.total)}`:''}</p>
-   <p style="background:var(--gold-l);padding:12px;border-radius:10px;font-size:.9rem;margin-bottom:18px">لا تنسَ إرسال صورة وصل التحويل في محادثة واتساب ليتم تأكيد طلبك.</p>
+   <p style="background:var(--gold-l);padding:12px;border-radius:10px;font-size:.9rem;margin-bottom:18px">${o&&o.pay==='cod'?'سنتواصل معك لتأكيد الطلب، والدفع يكون عند الاستلام.':'لا تنسَ إرسال صورة وصل التحويل في محادثة واتساب ليتم تأكيد طلبك.'}</p>
    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-wa" style="width:auto" target="_blank" href="${esc(sessionStorage.getItem('lastwa')||'#')}">${ic('wa',18)} فتح الواتساب</a><a class="btn btn-o" href="#/">متابعة التسوق</a></div></div>`;
 }
 
@@ -718,7 +756,7 @@ function aDash(){
   $('#ac').innerHTML=pageTop('لوحة المعلومات')+`<div class="kpis">
    <div class="box kpi"><div class="i i-g">${ic('trend',22)}</div><div><b>${fmt(rev)}</b><span>إجمالي المبيعات</span></div></div>
    <div class="box kpi"><div class="i i-b">${ic('bag',22)}</div><div><b>${db.orders.length}</b><span>إجمالي الطلبات</span></div></div>
-   <div class="box kpi"><div class="i i-a">${ic('card',22)}</div><div><b>${db.orders.filter(o=>o.status==='new').length}</b><span>بانتظار الحوالة</span></div></div>
+   <div class="box kpi"><div class="i i-a">${ic('card',22)}</div><div><b>${db.orders.filter(o=>o.status==='new').length}</b><span>طلبات جديدة</span></div></div>
    <div class="box kpi"><div class="i i-r">${ic('alert',22)}</div><div><b>${low.length}</b><span>مخزون منخفض</span></div></div></div>
   <div class="dgrid"><div class="box pad"><div class="h3">مبيعات آخر 7 أيام</div>
     <div class="chart">${vals.map((v,i)=>`<div class="col"><span class="v">${v?Math.round(v/1000)+'k':''}</span><div class="bar" style="height:${v/mx*100*.8}%"></div><small>${days[i].toLocaleDateString('ar-IQ',{weekday:'short'})}</small></div>`).join('')}</div></div>
@@ -754,7 +792,7 @@ function pForm(id){
   const p=id?prod(id):{name:'',sku:'SKU-'+String(db.products.length+1).padStart(3,'0'),cat:'',price:'',oldPrice:'',stock:1,desc:'',on:true};
   tmp=id?[...p.imgs]:[];const cats=[...new Set(['مكياج','عناية',...db.products.map(x=>x.cat)])];
   openModal(`<h2>${id?'تعديل المنتج':'إضافة منتج جديد'}</h2>
-   <div class="field"><label>صور المنتج (حتى 5، الأولى هي الرئيسية)</label>
+   <div class="field"><label>صور المنتج (حتى 4، الأولى هي الرئيسية)</label>
     <label class="drop" id="dz">${ic('up',26)}<div style="margin-top:6px">اسحب الصور هنا أو <b>اضغط للاختيار</b></div><input type="file" id="fi" accept="image/*" multiple></label><div class="pv" id="pv"></div></div>
    <div class="grid2"><div class="field full"><label>اسم المنتج *</label><input id="fn" value="${esc(p.name)}"></div>
     <div class="field"><label>التصنيف *</label><input id="fc" list="cl" value="${esc(p.cat)}" placeholder="مثال: عطور"><datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
@@ -771,10 +809,10 @@ function pForm(id){
   const isPh=x=>x.startsWith('data:image/svg+xml');
   const add=async fs=>{
     fs=Array.from(fs).filter(f=>f.type.startsWith('image/'));const fresh=[];
-    for(const f of fs){if(tmp.filter(x=>!isPh(x)).length+fresh.length>=5){toast('الحد الأقصى 5 صور');break}fresh.push(await shrink(f))}
+    for(const f of fs){if(tmp.filter(x=>!isPh(x)).length+fresh.length>=4){toast('الحد الأقصى 4 صور');break}fresh.push(await shrink(f))}
     if(!fresh.length)return;
     tmp=tmp.filter(x=>!isPh(x));
-    tmp=(id?fresh.concat(tmp):tmp.concat(fresh)).slice(0,5);draw();
+    tmp=(id?fresh.concat(tmp):tmp.concat(fresh)).slice(0,4);draw();
     if(id)toast('الصورة الجديدة صارت الرئيسية، احذف القديمة بزر ✕ إن أردت');
   };
   $('#fi').onchange=e=>{const fl=Array.from(e.target.files);e.target.value='';add(fl)};
@@ -792,7 +830,7 @@ function pForm(id){
     closeModal();aProducts();toast(ic('check',16)+' تم حفظ المنتج');
   };
 }
-function shrink(file,max=900){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
+function shrink(file,max=800){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(file)})}
 
 function aOrders(){
   const cnt=k=>k==='all'?db.orders.length:db.orders.filter(o=>o.status===k).length;
@@ -807,7 +845,8 @@ function oView(id){
   openModal(`<h2>طلب ${o.id} ${stPill(o.status)}</h2>
    <div class="grid2" style="font-size:.9rem;margin-bottom:6px"><div><span class="muted">الزبون:</span> <b>${esc(o.name)}</b></div><div><span class="muted">الهاتف:</span> <b class="ltr">${esc(o.phone)}</b></div>
     <div class="full"><span class="muted">العنوان:</span> ${esc(o.addr)}</div>${o.note?`<div class="full"><span class="muted">ملاحظة:</span> ${esc(o.note)}</div>`:''}
-    <div><span class="muted">التاريخ:</span> ${new Date(o.date).toLocaleString('ar-IQ')}</div></div>
+    <div><span class="muted">التاريخ:</span> ${new Date(o.date).toLocaleString('ar-IQ')}</div>
+    <div><span class="muted">الدفع:</span> <b>${payName(o.pay)}</b></div></div>
    <table class="inv-t"><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${fmt(i.price)}</td><td>${i.qty}</td><td>${fmt(i.price*i.qty)}</td></tr>`).join('')}</tbody></table>
    <div class="sl"><span>المجموع</span><span>${fmt(o.sub)}</span></div><div class="sl"><span>التوصيل</span><span>${o.ship?fmt(o.ship):'مجاني'}</span></div><div class="sl t"><span>الإجمالي</span><span>${fmt(o.total)}</span></div>
    <div class="field" style="margin-top:14px"><label>تغيير حالة الطلب</label><select id="os">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
@@ -832,7 +871,7 @@ function invoice(id){
   const o=db.orders.find(x=>x.id===id),w=window.open('','_blank');if(!w)return toast('اسمح بالنوافذ المنبثقة');
   w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>فاتورة ${o.id}</title><style>body{font-family:Tahoma,Arial;padding:30px;color:#111}h1{margin:0}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #ccc;padding:8px;text-align:right}th{background:#f1f1f1}.t{font-size:1.2rem;font-weight:bold}</style></head><body>
   <img src="${LOGO}" style="width:80px;height:80px"><h1>${esc(db.settings.store)}</h1><p>فاتورة رقم: <b>${o.id}</b> — ${new Date(o.date).toLocaleDateString('ar-IQ')}</p>
-  <p>الزبون: ${esc(o.name)}<br>الهاتف: ${esc(o.phone)}<br>العنوان: ${esc(o.addr)}</p>
+  <p>الزبون: ${esc(o.name)}<br>الهاتف: ${esc(o.phone)}<br>العنوان: ${esc(o.addr)}<br>طريقة الدفع: ${payName(o.pay)}</p>
   <table><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th></tr>${o.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${fmt(i.price)}</td><td>${i.qty}</td><td>${fmt(i.price*i.qty)}</td></tr>`).join('')}</table>
   <p>المجموع: ${fmt(o.sub)}<br>التوصيل: ${o.ship?fmt(o.ship):'مجاني'}</p><p class="t">الإجمالي: ${fmt(o.total)}</p><p>شكراً لتسوقكم معنا</p><script>onload=()=>print()<\/script></body></html>`);w.document.close();
 }
