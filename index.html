@@ -61,6 +61,8 @@ svg{flex-shrink:0;vertical-align:middle}
 .logo span{font-family:'Playfair Display','IBM Plex Sans Arabic',serif;letter-spacing:.3px;font-weight:600;font-size:1.45rem}
 .hphone{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--brand);direction:ltr;padding:8px 4px}
 .hphone:hover{color:var(--brand-d)}
+.hig{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--brand);direction:ltr;padding:8px 4px}
+.hig:hover{color:var(--brand-d)}
 .lgimg{width:56px;height:56px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#fff}
 .logo i{width:38px;height:38px;border-radius:10px;background:var(--brand);color:#e8cd8a;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:1.1rem}
 .hsearch{flex:1;max-width:520px;position:relative}
@@ -308,7 +310,7 @@ td .pi small{display:block;color:var(--muted);font-size:.76rem}
 @media(max-width:900px){
   .slide{grid-template-columns:1fr;padding:26px 20px 54px;text-align:center;gap:18px}.sart{order:-1;width:min(230px,66%)}.stxt p{margin-inline:auto}.hp,.hbtn{justify-content:center}.harr{display:none}.hero{min-height:0}
   .annx{display:none}.fab{width:46px;height:46px;left:14px}.fab.wa{bottom:14px}.fab.up{bottom:68px}
-  .hdr .in{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.hsearch{display:block;order:3;flex-basis:100%;max-width:none}.hphone{display:none}.cartlink{margin-inline-start:auto}
+  .hdr .in{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.hsearch{display:block;order:3;flex-basis:100%;max-width:none}.hphone,.hig{display:none}.cartlink{margin-inline-start:auto}
   .feats{grid-template-columns:1fr}
   .pdp,.two,.dgrid,.ftr .cols{grid-template-columns:1fr}
   .adm{grid-template-columns:1fr}
@@ -328,6 +330,7 @@ td .pi small{display:block;color:var(--muted);font-size:.76rem}
     <a href="#/" class="logo"><img id="lgi" class="lgimg" alt=""><span id="brandName"></span></a>
     <div class="hsearch"><input id="hs" placeholder="ابحث عن منتج، تصنيف..."><span id="hsic"></span></div>
     <a class="hphone" id="hph"></a>
+    <a class="hig" id="hig" target="_blank" rel="noopener"></a>
     <a href="#/cart" class="cartlink"><span id="cic"></span><span>السلة</span><span class="n" id="cc">0</span></a>
   </div></header>
   <nav class="catnav"><div class="wrap in" id="catnav"></div></nav>
@@ -336,7 +339,7 @@ td .pi small{display:block;color:var(--muted);font-size:.76rem}
     <div class="cols">
       <div><div class="flogo"><img id="flg" class="lgimg" alt=""><b id="fb"></b></div><p id="ft"></p></div>
       <div><h4>التصنيفات</h4><div id="fcats"></div></div>
-      <div><h4>تواصل معنا</h4><a id="fph" class="ph"></a><a id="fwa" target="_blank"></a><p>الدوام: يومياً من 10 صباحاً إلى 10 مساءً</p></div>
+      <div><h4>تواصل معنا</h4><a id="fph" class="ph"></a><a id="fwa" target="_blank"></a><a id="fig" class="ph" target="_blank" rel="noopener"></a><p>الدوام: يومياً من 10 صباحاً إلى 10 مساءً</p></div>
       <div><h4>الدفع والتوصيل</h4><p>الدفع عبر ماستر كارد (تحويل ثم إرسال صورة الوصل عبر واتساب) أو الدفع عند الاستلام. التوصيل لجميع المحافظات.</p></div>
     </div>
     <div class="cp"><span id="fcopy"></span><a href="#/admin" style="display:inline;margin:0">لوحة الإدارة</a></div>
@@ -382,6 +385,7 @@ const IC={
  arrow:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
  up2:'<polyline points="18 15 12 9 6 15"/>',
  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+ insta:'<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
 };
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
@@ -419,6 +423,7 @@ function art(k,c1,c2){
 
 let db = seed();
 const KEY='shop_db_v2', CK='shop_cart_v2';
+try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&Array.isArray(c.products)&&c.settings)db=c}catch(e){}
 
 /* ========= SUPABASE (REST) ========= */
 const SUPABASE_URL = 'https://pbpwtltrvtgzohbxbrll.supabase.co';
@@ -445,22 +450,23 @@ function dbFail(e) {
 }
 
 /* ---- قراءة ---- */
-async function fetchFromSupabase() {
-  try {
-    const pData = await sbReq('products?select=*');
-    if (Array.isArray(pData) && pData.length > 0) {
-      db.products = pData.map(p => ({
-        id: p.id, sku: p.sku, name: p.name, price: p.price, oldPrice: p.old_price, cat: p.cat, desc: p.desc,
-        imgs: p.imgs || [art('lip','#f7c3d3','#fde9ef')], stock: p.stock, on: p.on, feat: p.feat,
-        ts: p.created_at ? new Date(p.created_at).getTime() : Date.now()
-      }));
-    }
-    const sData = await sbReq('settings?select=*&id=eq.1');
-    if (Array.isArray(sData) && sData[0]?.data) db.settings = { ...db.settings, ...sData[0].data };
-
-    const oData = await sbReq('orders?select=*&order=created_at.desc');
-    if (Array.isArray(oData)) db.orders = oData.map(o => ({ ...o.order_data, id: o.id, status: o.status, date: o.created_at }));
-  } catch (e) { console.warn('Supabase sync warning:', e); }
+async function fetchFromSupabase(withOrders) {
+  const safe = pr => pr.catch(e => { console.warn('Supabase sync warning:', e); return null; });
+  const [pData, sData, oData] = await Promise.all([
+    safe(sbReq('products?select=*')),
+    safe(sbReq('settings?select=*&id=eq.1')),
+    withOrders ? safe(sbReq('orders?select=*&order=created_at.desc')) : Promise.resolve(null)
+  ]);
+  if (Array.isArray(pData) && pData.length > 0) {
+    db.products = pData.map(p => ({
+      id: p.id, sku: p.sku, name: p.name, price: p.price, oldPrice: p.old_price, cat: p.cat, desc: p.desc,
+      imgs: p.imgs || [art('lip','#f7c3d3','#fde9ef')], stock: p.stock, on: p.on, feat: p.feat,
+      ts: p.created_at ? new Date(p.created_at).getTime() : Date.now()
+    }));
+  }
+  if (Array.isArray(sData) && sData[0]?.data) db.settings = { ...db.settings, ...sData[0].data };
+  if (Array.isArray(oData)) db.orders = oData.map(o => ({ ...o.order_data, id: o.id, status: o.status, date: o.created_at }));
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
 }
 
 /* ---- كتابة ---- */
@@ -524,10 +530,25 @@ function closeModal(){const m=$('#modal');if(m)m.remove();document.body.style.ov
 
 /* ========= router ========= */
 let q='',cat='الكل',sortBy='new';
+let _sync=0;
+async function bgSync(){
+  const snap=()=>JSON.stringify([db.products,db.settings]);
+  const before=snap();_sync=Date.now();
+  await fetchFromSupabase(false);
+  if(snap()===before)return;
+  const pg=(location.hash||'#/').slice(2).split('/')[0];
+  if(['','product','cart'].includes(pg)&&!$('#modal'))drawPage(true);
+}
 async function route(){
-  await fetchFromSupabase();
+  const pg=(location.hash||'#/').slice(2).split('/')[0];
+  if(pg==='admin')await fetchFromSupabase(true);
+  else if(Date.now()-_sync>30000)bgSync();
+  drawPage();
+}
+function drawPage(keep){
   const [page,arg]=(location.hash||'#/').slice(2).split('/');
-  window.scrollTo(0,0);closeModal();
+  if(!keep)window.scrollTo(0,0);
+  closeModal();
   if(page==='admin'){$('#storeRoot').style.display='none';$('#adminRoot').style.display='block';document.title='لوحة الإدارة';return renderAdmin()}
   $('#adminRoot').style.display='none';$('#storeRoot').style.display='block';
   shell();
@@ -538,10 +559,12 @@ window.addEventListener('hashchange',route);
 function shell(){
   const s=db.settings;document.title=s.store;
   $('#brandName').textContent=s.store;$('#lgi').src=LOGO;$('#flg').src=LOGO;$('#fb').textContent=s.store;$('#ft').textContent=s.tagline;
-  const ph=phoneFmt(s.whatsapp);
-  $('#ann').innerHTML=`<b>${esc(s.ann)}</b> &nbsp;•&nbsp; <span class="annx">الدفع: ماستر كارد أو عند الاستلام &nbsp;•&nbsp; </span><span class="ltr" style="display:inline-block">${esc(ph)}</span>`;
+  const ph=phoneFmt(s.whatsapp),ig=(s.insta||'sarashop_6').replace(/^@/,''),igu='https://instagram.com/'+encodeURIComponent(ig);
+  $('#ann').innerHTML=`<b>${esc(s.ann)}</b> &nbsp;•&nbsp; <span class="annx">الدفع: ماستر كارد أو عند الاستلام &nbsp;•&nbsp; </span><span class="ltr" style="display:inline-block">${esc(ph)}</span> &nbsp;•&nbsp; <a class="ltr" style="display:inline-block;text-decoration:underline" target="_blank" rel="noopener" href="${igu}">@${esc(ig)}</a>`;
   $('#hsic').innerHTML=ic('search',18);$('#cic').innerHTML=ic('cart',19);
   $('#hph').href='tel:+'+waNum(s.whatsapp);$('#hph').innerHTML=ic('phone',17)+'<span>'+esc(ph)+'</span>';
+  $('#hig').href=igu;$('#hig').innerHTML=ic('insta',17)+'<span>@'+esc(ig)+'</span>';
+  $('#fig').href=igu;$('#fig').innerHTML=ic('insta',16)+' @'+esc(ig);
   const wa='https://wa.me/'+waNum(s.whatsapp);
   $('#fwa').href=wa;$('#fwa').textContent='واتساب';$('#fph').href='tel:+'+waNum(s.whatsapp);$('#fph').textContent=ph;
   $('#fabwa').href=wa;$('#fabwa').innerHTML=ic('wa',26);$('#fabup').innerHTML=ic('up2',24);
@@ -880,7 +903,7 @@ function aSettings(){
   const s=db.settings,f=(id,l,v,x='',h='')=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v)}" ${x}>${h?`<div class="hint">${h}</div>`:''}</div>`;
   $('#ac').innerHTML=pageTop('الإعدادات',`<button class="btn btn-g" id="ss">${ic('check',17)} حفظ كل الإعدادات</button>`)+`
   <div class="box pad sgrp"><h3>معلومات المتجر</h3><div class="grid2">${f('s1','اسم المتجر',s.store)}${f('s2','العملة',s.currency)}${f('s3','الشعار / الوصف القصير',s.tagline)}${f('s4','نص الشريط العلوي',s.ann)}</div></div>
-  <div class="box pad sgrp"><h3>الدفع والتواصل</h3><div class="grid2">${f('s5','رقم حساب الماستر كارد',s.card,'class="ltr"')}${f('s6','اسم صاحب الحساب',s.holder)}${f('s7','رقم الواتساب (مع رمز الدولة)',s.whatsapp,'class="ltr"','مثال العراق: 9647701234567')}</div></div>
+  <div class="box pad sgrp"><h3>الدفع والتواصل</h3><div class="grid2">${f('s5','رقم حساب الماستر كارد',s.card,'class="ltr"')}${f('s6','اسم صاحب الحساب',s.holder)}${f('s7','رقم الواتساب (مع رمز الدولة)',s.whatsapp,'class="ltr"','مثال العراق: 9647701234567')}${f('s11','حساب الانستكرام (بدون @)',s.insta||'sarashop_6','class="ltr"')}</div></div>
   <div class="box pad sgrp"><h3>التوصيل</h3><div class="grid2">${f('s8','سعر التوصيل',s.shipping,'type="number"')}${f('s9','توصيل مجاني للطلبات فوق',s.freeAbove,'type="number"','ضع 0 لتعطيل التوصيل المجاني')}</div></div>
   <div class="box pad sgrp"><h3>الأمان والبيانات</h3><div class="grid2">${f('s10','كلمة مرور الإدارة',s.adminPass)}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-o" onclick="bk()">${ic('down',17)} نسخة احتياطية</button>
@@ -888,7 +911,7 @@ function aSettings(){
    <button class="btn btn-d" onclick="clrDemo()">حذف المنتجات التجريبية</button></div>
    <p class="hint" style="margin-top:10px">البيانات تُحفظ في قاعدة البيانات الحية (Supabase) وكذلك محلياً.</p></div>`;
   $('#ss').onclick=async ()=>{const g=i=>$('#'+i).value.trim();
-    Object.assign(s,{store:g('s1')||'المتجر',currency:g('s2')||'د.ع',tagline:g('s3'),ann:g('s4'),card:g('s5'),holder:g('s6'),whatsapp:g('s7'),shipping:+g('s8')||0,freeAbove:+g('s9')||0,adminPass:g('s10')||'admin123'});
+    Object.assign(s,{store:g('s1')||'المتجر',currency:g('s2')||'د.ع',tagline:g('s3'),ann:g('s4'),card:g('s5'),holder:g('s6'),whatsapp:g('s7'),insta:g('s11').replace(/^@/,'')||'sarashop_6',shipping:+g('s8')||0,freeAbove:+g('s9')||0,adminPass:g('s10')||'admin123'});
     save();await syncSettingsToSupabase(s);renderAdmin();toast(ic('check',16)+' تم حفظ الإعدادات')};
 }
 function bk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='store-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
